@@ -1,0 +1,13 @@
+{
+  "name": "paynest",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently -n API,WEB -c teal,blue \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
+    "build": "npm run build --prefix client",
+    "start": "npm start --prefix server",
+    "seed": "npm run seed --prefix server"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
