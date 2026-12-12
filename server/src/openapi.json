@@ -1,0 +1,11 @@
+{
+  "openapi": "3.0.3",
+  "info": { "title": "PayNest API", "version": "1.0.0", "description": "Subscription and simulated payment API. Private routes require a JWT bearer token." },
+  "servers": [{ "url": "http://localhost:4000" }],
+  "paths": {
+    "/api/auth/login": { "post": { "summary": "Authenticate a user", "responses": { "200": { "description": "JWT and user returned" } } } },
+    "/api/v1/plans": { "get": { "summary": "List public subscription plans", "responses": { "200": { "description": "Plan list" } } } },
+    "/api/v1/subscriptions": { "post": { "summary": "Create a subscription", "responses": { "201": { "description": "Subscription created" } } } },
+    "/api/payments/demo": { "post": { "summary": "Process a simulated TEST payment", "responses": { "201": { "description": "Payment and subscription result" } } } }
+  }
+}

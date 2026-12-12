@@ -41,7 +41,7 @@ app.post('/api/auth/register', async (req, res) => {
   if (!name || !email || !password) return res.status(400).json({ error: 'Name, email and password are required' });
   if (!['BUSINESS_OWNER', 'DEVELOPER', 'CUSTOMER'].includes(role)) return res.status(400).json({ error: 'Invalid role' });
   if (store.users.some((user) => user.email.toLowerCase() === email.toLowerCase())) return res.status(409).json({ error: 'Email already registered' });
-  const user = { id: crypto.randomUUID(), name, email: email.toLower(), passwordHash: await bcrypt.hash(password, 10), role };
+  const user = { id: crypto.randomUUID(), name, email: email.toLowerCase(), passwordHash: await bcrypt.hash(password, 10), role };
   store.users.push(user);
   if (role === 'BUSINESS_OWNER') {
     store.businesses.push({ id: crypto.randomUUID(), name: `${name}'s Business`, ownerId: user.id, currency: 'ETB' });
@@ -117,7 +117,7 @@ app.get('/api/subscriptions/:id', auth(), (req, res) => {
   if (!subscription) return res.status(404).json({ error: 'Subscription not found' });
   res.json(enrichSubscription(subscription));
 });
-app.post('/api/subscriptions', auth(), (req, res) => {
+app.post('/api/subscriptions', (req, res) => {
   const plan = store.plans.find((item) => item.id === req.body.planId);
   if (!plan) return res.status(404).json({ error: 'Plan not found' });
   let customer = store.customers.find((item) => item.email === req.body.email);
@@ -138,7 +138,7 @@ app.post('/api/subscriptions/:id/cancel', auth(), (req, res) => {
 });
 
 app.get('/api/payments', auth(), (_req, res) => res.json(store.payments.map((payment) => ({ ...payment, customer: store.customers.find((item) => item.id === payment.customerId) }))));
-app.post('/api/payments/demo', auth(), (req, res) => {
+app.post('/api/payments/demo', (req, res) => {
   const { subscriptionId, method = 'Mobile Money', outcome = 'success', idempotencyKey } = req.body;
   if (!subscriptionId) return res.status(400).json({ error: 'subscriptionId is required' });
   const key = idempotencyKey || crypto.randomUUID();
@@ -160,7 +160,7 @@ app.post('/api/payments/demo', auth(), (req, res) => {
   res.status(201).json({ payment, subscription: enrichSubscription(subscription) });
 });
 
-app.get('/api/apps', auth(['DEVELOPER']), (req, res) => res.json(store.applications.filter((item) => item.developerId === store.developers.find((dev) => dev.userId === req.user.sub)?.id)));
+app.get('/api/apps', auth(['DEVELOPER']), (req, res) => res.json(store.applications.filter((item) => item.developerId === store.developers.find((dev) => dev.userId === req.user.sub)?.id).map(({ apiKey, ...item }) => item)));
 app.post('/api/v1/apps', auth(['DEVELOPER']), (req, res) => {
   const developer = store.developers.find((item) => item.userId === req.user.sub);
   const apiKey = `pk_test_${crypto.randomBytes(12).toString('hex')}`;
