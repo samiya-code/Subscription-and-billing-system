@@ -1,0 +1,1 @@
+{"schemaVersion":1,"eventId":"ba1dfe5f-af3f-40ca-b686-0ed54aef5d59","eventName":"queue_drained","surface":"vscode","surfaceVersion":"0.99.18","installId":"7407ce2f-f813-4557-a005-ae5f71162b02","os":"win32","arch":"x64","runtimeVersion":"node-26.5.1","env":"prod","tsIso":"2026-12-12T08:58:59.437Z","accountId":null,"properties":{"ops":1,"duration_ms":6246,"trigger":"unknown"}}
