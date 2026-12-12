@@ -1,0 +1,130 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role { BUSINESS_OWNER DEVELOPER CUSTOMER }
+enum PlanStatus { ACTIVE DRAFT INACTIVE }
+enum SubscriptionStatus { PENDING ACTIVE PAST_DUE CANCELLED EXPIRED }
+enum PaymentStatus { PENDING SUCCEEDED FAILED }
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  role         Role
+  business     Business?
+  developer    DeveloperProfile?
+  customer     Customer?
+  notifications Notification[]
+  auditLogs    AuditLog[]
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Business {
+  id          String @id @default(cuid())
+  name        String
+  ownerId     String @unique
+  owner       User @relation(fields: [ownerId], references: [id])
+  currency    String @default("ETB")
+  plans       SubscriptionPlan[]
+  customers   Customer[]
+  integrations ERPIntegration[]
+}
+
+model DeveloperProfile {
+  id     String @id @default(cuid())
+  userId String @unique
+  user   User @relation(fields: [userId], references: [id])
+  apps   Application[]
+}
+
+model Application {
+  id          String @id @default(cuid())
+  name        String
+  developerId String
+  developer   DeveloperProfile @relation(fields: [developerId], references: [id])
+  apiKeyHash  String
+  sandbox     Boolean @default(true)
+  webhookUrl  String?
+  webhookSecret String?
+  apiLogs     ApiLog[]
+  createdAt   DateTime @default(now())
+}
+
+model SubscriptionPlan {
+  id            String @id @default(cuid())
+  businessId    String
+  business      Business @relation(fields: [businessId], references: [id])
+  name          String
+  description   String
+  price         Decimal @db.Decimal(12, 2)
+  currency      String @default("ETB")
+  billingInterval String
+  trialDays     Int @default(0)
+  status        PlanStatus @default(ACTIVE)
+  subscriptions Subscription[]
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  @@index([businessId, status])
+}
+
+model Customer {
+  id          String @id @default(cuid())
+  userId      String? @unique
+  user        User? @relation(fields: [userId], references: [id])
+  businessId  String
+  business    Business @relation(fields: [businessId], references: [id])
+  name        String
+  email       String
+  subscriptions Subscription[]
+  payments    Payment[]
+  createdAt   DateTime @default(now())
+  @@index([businessId, email])
+}
+
+model Subscription {
+  id              String @id @default(cuid())
+  customerId      String
+  customer        Customer @relation(fields: [customerId], references: [id])
+  planId          String
+  plan            SubscriptionPlan @relation(fields: [planId], references: [id])
+  status          SubscriptionStatus @default(PENDING)
+  startDate       DateTime?
+  nextRenewalDate DateTime?
+  cancelledAt     DateTime?
+  payments        Payment[]
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  @@index([customerId, status])
+  @@index([planId, status])
+}
+
+model Payment {
+  id             String @id @default(cuid())
+  subscriptionId String
+  subscription   Subscription @relation(fields: [subscriptionId], references: [id])
+  customerId     String
+  customer       Customer @relation(fields: [customerId], references: [id])
+  amount         Decimal @db.Decimal(12, 2)
+  currency       String
+  method         String
+  status         PaymentStatus @default(PENDING)
+  isDemo         Boolean @default(true)
+  idempotencyKey String @unique
+  createdAt      DateTime @default(now())
+  @@index([subscriptionId, status])
+}
+
+model WebhookEndpoint { id String @id @default(cuid()) applicationId String url String secretHash String active Boolean @default(true) events Json }
+model WebhookEvent { id String @id @default(cuid()) applicationId String eventType String payload Json signature String delivered Boolean @default(false) createdAt DateTime @default(now()) }
+model Notification { id String @id @default(cuid()) userId String user User @relation(fields: [userId], references: [id]) title String message String read Boolean @default(false) createdAt DateTime @default(now()) }
+model ERPIntegration { id String @id @default(cuid()) businessId String business Business @relation(fields: [businessId], references: [id]) name String active Boolean @default(true) lastSync DateTime? createdAt DateTime @default(now()) }
+model ApiLog { id String @id @default(cuid()) applicationId String application Application @relation(fields: [applicationId], references: [id]) method String path String status Int createdAt DateTime @default(now()) }
+model AuditLog { id String @id @default(cuid()) userId String? user User? @relation(fields: [userId], references: [id]) action String details Json createdAt DateTime @default(now()) }
