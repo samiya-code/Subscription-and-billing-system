@@ -1,0 +1,5 @@
+{"step":"start","hash":"10193198802fd6277e8f953a072590b51f23c3a5","ts":1797096934942}
+{"step":"diff","hash":"10193198802fd6277e8f953a072590b51f23c3a5","ts":1797096936932,"data":{"filesChanged":4,"insertions":56,"deletions":13}}
+{"step":"references","hash":"10193198802fd6277e8f953a072590b51f23c3a5","ts":1797096937297,"data":{"references":[],"notes":0}}
+{"step":"analyzing","hash":"10193198802fd6277e8f953a072590b51f23c3a5","ts":1797096937297}
+{"step":"failed","hash":"10193198802fd6277e8f953a072590b51f23c3a5","ts":1797096939507}
